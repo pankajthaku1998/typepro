@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypePro - Typing Examination Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--p:#6366F1;--ph:#4F46E5;--pl:#EEF2FF;--p50:#E0E7FF;--ac:#8B5CF6;--ok:#10B981;--ok-bg:#ECFDF5;--ok-b:#A7F3D0;--wn:#F59E0B;--wn-bg:#FFFBEB;--wn-b:#FDE68A;--er:#EF4444;--er-bg:#FEF2F2;--er-b:#FECACA;--bg:#fff;--bg2:#F8FAFC;--bg3:#F1F5F9;--sf:#fff;--bd:#E2E8F0;--bd2:#CBD5E1;--tx:#0F172A;--tx2:#334155;--tx3:#64748B;--tx4:#94A3B8;--s1:0 1px 3px rgba(0,0,0,.06);--s2:0 4px 6px rgba(0,0,0,.07);--s3:0 10px 25px rgba(0,0,0,.08);--nb:rgba(255,255,255,.95);--r:8px;--r2:12px;--r3:16px;--rf:9999px}
+[data-theme="dark"]{--bg:#0F172A;--bg2:#1E293B;--bg3:#334155;--sf:#1E293B;--bd:#334155;--bd2:#475569;--tx:#F1F5F9;--tx2:#CBD5E1;--tx3:#94A3B8;--tx4:#64748B;--s1:0 1px 3px rgba(0,0,0,.2);--s2:0 4px 6px rgba(0,0,0,.25);--s3:0 10px 25px rgba(0,0,0,.3);--nb:rgba(15,23,42,.95);--pl:rgba(99,102,241,.15);--ok-bg:rgba(16,185,129,.12);--wn-bg:rgba(245,158,11,.12);--er-bg:rgba(239,68,68,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg2);color:var(--tx);min-height:100vh;line-height:1.6;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+
+.sec{display:none;animation:fi .3s ease}.sec.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--nb);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd)}
+.brand{display:flex;align-items:center;gap:7px;cursor:pointer}
+.brand .ico{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--p),var(--ac));display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.brand .txt{font-size:16px;font-weight:800;letter-spacing:-.5px}.brand .txt em{font-style:normal;color:var(--p)}
+.nav-r{display:flex;align-items:center;gap:5px}
+.thm{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf);color:var(--tx3);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.thm:hover{border-color:var(--p);color:var(--p)}
+.npill{display:flex;align-items:center;gap:4px;padding:3px 9px;background:var(--pl);border-radius:var(--rf);font-size:9px;font-weight:600;color:var(--p)}
+
+.b{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 14px;border-radius:var(--r);font-family:inherit;font-size:12px;font-weight:600;border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.b:active{transform:scale(.97)}
+.bp{background:var(--p);color:#fff}.bp:hover{background:var(--ph)}
+.bs{background:var(--sf);color:var(--tx2);border:1.5px solid var(--bd)}.bs:hover{background:var(--bg3)}
+.bok{background:var(--ok);color:#fff}.bok:hover{background:#059669}
+.ber{background:var(--er);color:#fff}.ber:hover{background:#DC2626}
+.bw{background:var(--wn);color:#fff}
+.bg{background:transparent;color:var(--tx3);padding:5px 8px}.bg:hover{background:var(--bg3)}
+.bsm{padding:4px 8px;font-size:11px}.blg{padding:10px 22px;font-size:13px}
+.bic{width:28px;height:28px;padding:0}
+.cta-b{padding:6px 16px;border-radius:var(--rf);font-size:12px;font-weight:700;background:var(--p);color:#fff;border:none;cursor:pointer}
+
+.fg{margin-bottom:14px}
+.fl{display:block;margin-bottom:3px;font-size:12px;font-weight:600;color:var(--tx2)}
+.fi,.fsel,.fta{width:100%;padding:8px 11px;background:var(--sf);border:1.5px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:inherit;font-size:13px;transition:all .2s;outline:none}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.fi::placeholder,.fta::placeholder{color:var(--tx4)}
+.fta{resize:vertical;min-height:80px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7}
+.fsel{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394A3B8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");background-position:right 10px center;background-repeat:no-repeat;background-size:16px;padding-right:30px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--s1);overflow:hidden}
+.cd-h{padding:12px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.cd-h h3{font-size:13px;font-weight:700}.cd-b{padding:18px}
+
+.mq{margin-top:50px;background:var(--p);color:#fff;padding:7px 0;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap}
+.mq-in{display:inline-block;animation:mqs 30s linear infinite;padding-left:100%}
+@keyframes mqs{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.hero{padding:70px 20px 45px;text-align:center;background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(139,92,246,.06))}
+[data-theme="dark"] .hero{background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(139,92,246,.1))}
+.hero-in{max-width:640px;margin:0 auto}
+.hbadge{display:inline-flex;padding:4px 14px;background:var(--pl);border:1px solid var(--p50);border-radius:var(--rf);font-size:11px;font-weight:600;color:var(--p);margin-bottom:18px}
+.hero h1{font-size:36px;font-weight:900;letter-spacing:-1.5px;margin-bottom:12px;line-height:1.15}
+.hero .hdesc{font-size:15px;color:var(--tx3);max-width:500px;margin:0 auto 28px}
+.hbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hb{padding:11px 26px;border-radius:var(--rf);font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.hbp{background:var(--p);color:#fff}.hbp:hover{background:var(--ph);transform:translateY(-2px)}
+.hbs{background:var(--sf);color:var(--tx);border:1.5px solid var(--bd)}.hbs:hover{border-color:var(--p)}
+.sbar{display:grid;grid-template-columns:repeat(4,1fr);max-width:700px;margin:-22px auto 0;position:relative;z-index:3;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r3);box-shadow:var(--s3);overflow:hidden}
+.si2{padding:18px;text-align:center;border-right:1px solid var(--bd)}.si2:last-child{border-right:none}
+.si2 .sv{font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--p)}.si2 .sl{font-size:10px;color:var(--tx4)}
+.fsec{padding:60px 20px;max-width:900px;margin:0 auto}
+.stitle{text-align:center;margin-bottom:36px}.stitle h2{font-size:24px;font-weight:800;margin-bottom:5px}.stitle p{color:var(--tx3);font-size:14px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r3);padding:24px 18px;text-align:center;transition:all .25s}
+.fcard:hover{transform:translateY(-3px);box-shadow:var(--s3);border-color:var(--p)}
+.fci{width:46px;height:46px;border-radius:11px;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:18px}
+.fcard h3{font-size:14px;font-weight:700;margin-bottom:5px}.fcard p{font-size:12px;color:var(--tx3)}
+.chsec{padding:0 20px 30px;max-width:900px;margin:0 auto}.chcon{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:20px}
+.asec{padding:40px 20px;background:var(--bg3)}
+.alist{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.acd{background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--p);border-radius:var(--r2);padding:16px 18px}
+.acd h4{font-size:14px;font-weight:700;margin-bottom:3px}.acd p{font-size:12px;color:var(--tx3)}.acd .adt{font-size:10px;color:var(--tx4);margin-top:5px}
+.psec{padding:40px 20px;max-width:760px;margin:0 auto}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pcd{background:var(--sf);border:1.5px solid var(--bd);border-radius:var(--r3);padding:28px 20px;cursor:pointer;transition:all .25s;text-align:center}
+.pcd:hover{transform:translateY(-3px);border-color:var(--p);box-shadow:var(--s3)}
+.pci{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px}
+.ps .pci{background:var(--ok-bg);color:var(--ok)}.pa .pci{background:var(--pl);color:var(--p)}
+.pcd h3{font-size:16px;font-weight:800;margin-bottom:3px}.pcd p{font-size:12px;color:var(--tx3);margin-bottom:12px}
+.parr{color:var(--p);font-weight:700;font-size:12px}
+.ctasec{padding:60px 20px;text-align:center}
+.ctab{max-width:560px;margin:0 auto;background:linear-gradient(135deg,var(--p),var(--ac));border-radius:18px;padding:44px 32px;color:#fff}
+.ctab h2{font-size:22px;font-weight:800;margin-bottom:8px}.ctab p{font-size:14px;opacity:.85;margin-bottom:22px}
+.ctabtn{padding:11px 28px;border-radius:var(--rf);font-size:13px;font-weight:700;background:#fff;color:var(--p);border:none;cursor:pointer}
+.lf,.af{padding:16px;text-align:center;background:var(--sf);border-top:1px solid var(--bd);font-size:11px;color:var(--tx4)}
+.lf strong,.af strong{color:var(--p)}
+
+.pbody{margin-top:50px;min-height:calc(100vh - 50px - 40px)}
+.pp{max-width:1200px;margin:0 auto;padding:20px 18px}
+.sh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.sh h2{font-size:18px;font-weight:800}.sh p{color:var(--tx3);font-size:12px;margin-top:2px}
+
+.swel{max-width:420px;margin:36px auto}
+.swh{text-align:center;margin-bottom:20px}
+.swi{width:52px;height:52px;border-radius:14px;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:24px}
+.swh h2{font-size:20px;font-weight:800}.swh p{color:var(--tx3);font-size:12px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tc{background:var(--sf);border:1.5px solid var(--bd);border-radius:var(--r2);padding:16px;cursor:pointer;transition:all .2s}
+.tc:hover{border-color:var(--p);box-shadow:var(--s2);transform:translateY(-2px)}
+.tb{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--rf);font-size:9px;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.tbs{background:#EFF6FF;color:#2563EB}[data-theme="dark"] .tbs{background:rgba(37,99,235,.15);color:#60A5FA}
+.tbp{background:#FFFBEB;color:#B45309}[data-theme="dark"] .tbp{background:rgba(180,83,9,.15);color:#FBBF24}
+.tc h4{font-size:13px;font-weight:700}.tc .exTitle{font-size:10px;color:var(--p);font-weight:600;margin-bottom:4px}
+.tm{display:flex;gap:10px;color:var(--tx4);font-size:10px;margin-top:6px}.tm span{display:flex;align-items:center;gap:3px}
+.tc .criteria{font-size:9px;color:var(--tx4);margin-top:4px;padding-top:4px;border-top:1px dashed var(--bd)}
+
+.exam-screen{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.exam-topbar{background:var(--sf);border-bottom:2px solid var(--bd);padding:10px 20px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:64px;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.exam-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.exam-brand .e-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--ac));display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.exam-brand .e-info{min-width:0;max-width:200px}
+.exam-brand .e-info .e-title{font-size:13px;font-weight:800;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-brand .e-info .e-sub{font-size:10px;color:var(--tx4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.exam-timer-box{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:900;color:var(--ok);background:var(--ok-bg);padding:8px 22px;border-radius:12px;border:3px solid var(--ok-b);letter-spacing:2px;flex-shrink:0;box-shadow:0 2px 8px rgba(16,185,129,.15)}
+.exam-timer-box.tw{color:var(--wn);background:var(--wn-bg);border-color:var(--wn-b)}
+.exam-timer-box.tc{color:var(--er);background:var(--er-bg);border-color:var(--er-b);animation:bk 1s infinite}
+@keyframes bk{50%{opacity:.5}}
+.exam-timer-box i{font-size:18px}
+.exam-stats{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.lch{display:flex;align-items:center;gap:5px;padding:6px 12px;background:var(--bg3);border:1px solid var(--bd);border-radius:var(--rf);font-size:11px;font-weight:700;color:var(--tx2)}
+.lch .lv{font-family:'JetBrains Mono',monospace;color:var(--p);font-weight:800;font-size:13px}
+.exam-content{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.exam-content.scr{display:grid;grid-template-rows:1fr 1fr;gap:0}
+.exam-content.ppr{display:flex;flex-direction:column}
+.exam-section{display:flex;flex-direction:column;overflow:hidden;min-height:0;border-bottom:2px solid var(--bd);background:var(--sf)}
+.exam-section:last-child{border-bottom:none}
+.exam-section.input-section{background:var(--bg2)}
+.exam-section-label{flex-shrink:0;padding:8px 16px;background:var(--pl);border-bottom:1px solid var(--bd);font-size:10px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.exam-section.input-section .exam-section-label{background:var(--ok-bg);color:var(--ok)}
+.exam-section-content{flex:1;overflow-y:auto;padding:16px 22px;min-height:0}
+.ptxt{font-family:'JetBrains Mono',monospace;font-size:16px;line-height:2;color:var(--tx3);word-wrap:break-word;overflow-wrap:break-word;white-space:pre-wrap}
+.ptxt .c{border-radius:2px;transition:color .08s,background .08s}
+.ptxt .c.ok{color:var(--ok)}
+.ptxt .c.er{color:#fff;background:var(--er);border-radius:3px;padding:0 1px}
+.ptxt .c.cu{background:var(--p);color:#fff;border-radius:3px;padding:0 2px;animation:cp 1.2s infinite}
+@keyframes cp{0%,100%{opacity:1}50%{opacity:.5}}
+.pnt{display:flex;align-items:center;gap:10px;background:var(--wn-bg);border:1px solid var(--wn-b);border-radius:var(--r2);padding:12px 16px;margin-bottom:10px}
+.pnt i{font-size:20px;color:var(--wn)}.pnt h4{font-size:12px;font-weight:700}.pnt p{font-size:11px;color:var(--tx3)}
+#tyIn{width:100%;height:100%;min-height:200px;background:transparent;border:none;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:16px;line-height:2;resize:none;outline:none;word-wrap:break-word;overflow-wrap:break-word}
+#tyIn::placeholder{color:var(--tx4)}
+#tyIn:disabled{opacity:.3;cursor:not-allowed}
+.exam-bottombar{flex-shrink:0;background:var(--sf);border-top:2px solid var(--bd);padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;z-index:10;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+
+.rw{max-width:780px;margin:0 auto}
+.rh{text-align:center;margin-bottom:24px}
+.ric{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px}
+.ric-e{background:var(--ok-bg);color:var(--ok);border:2px solid var(--ok-b)}
+.ric-g{background:#EFF6FF;color:#2563EB;border:2px solid #BFDBFE}
+.ric-a{background:var(--wn-bg);color:var(--wn);border:2px solid var(--wn-b)}
+.ric-p{background:var(--er-bg);color:var(--er);border:2px solid var(--er-b)}
+.rh h2{font-size:20px;font-weight:800}.rh p{color:var(--tx3);font-size:12px;margin-top:3px}
+.sbanner{padding:14px 20px;border-radius:var(--r2);margin-bottom:18px;text-align:center;font-size:16px;font-weight:800;letter-spacing:.5px}
+.sb-q{background:linear-gradient(135deg,#10B981,#059669);color:#fff}
+.sb-nq{background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.sc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:20px 12px;text-align:center}
+.sci{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:15px}
+.scv{font-size:28px;font-weight:800;font-family:'JetBrains Mono',monospace;margin-bottom:2px}
+.scl{font-size:10px;color:var(--tx4)}
+.scw .sci{background:var(--pl);color:var(--p)}.scw .scv{color:var(--p)}
+.sca .sci{background:var(--ok-bg);color:var(--ok)}.sca .scv{color:var(--ok)}
+.sce .sci{background:var(--er-bg);color:var(--er)}.sce .scv{color:var(--er)}
+.ccrd{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:18px;margin-bottom:16px}
+.ccrd h3{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.cbody{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2;background:var(--bg3);padding:14px;border-radius:var(--r);border:1px solid var(--bd);max-height:280px;overflow-y:auto;word-wrap:break-word;overflow-wrap:break-word;white-space:pre-wrap}
+.co{color:var(--ok)}.ce{color:#fff;background:var(--er);border-radius:2px;padding:0 2px}.cm{color:var(--wn);background:var(--wn-bg);border-radius:2px;padding:0 2px}.cx{color:var(--ac);background:rgba(139,92,246,.12);border-radius:2px;padding:0 2px}
+.lgn{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}.lgni{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--tx3)}
+.lgnd{width:10px;height:10px;border-radius:2px}
+.do{background:var(--ok-bg);border:1.5px solid var(--ok)}.de{background:var(--er-bg);border:1.5px solid var(--er)}.dm{background:var(--wn-bg);border:1.5px solid var(--wn)}.dx{background:rgba(139,92,246,.12);border:1.5px solid var(--ac)}
+.rbtn{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+
+.ash{display:flex;min-height:calc(100vh - 50px - 40px)}
+.sbar2{width:210px;background:var(--sf);border-right:1px solid var(--bd);padding:14px 6px;flex-shrink:0}
+.sbt{font-size:8px;font-weight:700;color:var(--tx4);text-transform:uppercase;letter-spacing:1.2px;padding:6px 10px 4px}
+.snav{list-style:none}.snav li{margin-bottom:1px}
+.sln{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:var(--r);color:var(--tx3);font-size:11px;font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .2s;font-family:inherit}
+.sln:hover{background:var(--bg3);color:var(--tx)}.sln.on{background:var(--p);color:#fff}
+.sln i{width:14px;text-align:center;font-size:12px}
+.amn{flex:1;padding:18px 20px;overflow-y:auto;background:var(--bg2)}
+.atab{display:none;animation:fi .3s ease}.atab.on{display:block}
+.ovg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.ovc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:16px;display:flex;align-items:center;gap:10px}
+.ovi{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ovc .ovv{font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace}.ovc .ovl{font-size:10px;color:var(--tx4)}
+.o1 .ovi{background:var(--pl);color:var(--p)}.o1 .ovv{color:var(--p)}
+.o2 .ovi{background:var(--ok-bg);color:var(--ok)}.o2 .ovv{color:var(--ok)}
+.o3 .ovi{background:#FFF7ED;color:#EA580C}.o3 .ovv{color:#EA580C}
+.o4 .ovi{background:#EFF6FF;color:#2563EB}.o4 .ovv{color:#2563EB}
+.tw2{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden}
+.twt{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.twt h3{font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+.tws{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:8px 12px;text-align:left;font-size:9px;font-weight:700;color:var(--tx4);text-transform:uppercase;background:var(--bg3);border-bottom:1px solid var(--bd);white-space:nowrap}
+tbody td{padding:8px 12px;font-size:11px;border-bottom:1px solid var(--bd);color:var(--tx3);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}tbody tr:hover{background:var(--pl)}
+[data-theme="dark"] tbody tr:hover{background:rgba(99,102,241,.06)}
+.pill{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:var(--rf);font-size:9px;font-weight:700}
+.pill-g{background:var(--ok-bg);color:var(--ok)}.pill-r{background:var(--er-bg);color:var(--er)}
+.abt{display:flex;gap:3px}
+
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:9998;align-items:center;justify-content:center;padding:14px}
+.mbg.show{display:flex}
+.mbox{background:var(--sf);border-radius:var(--r3);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,.2);animation:mu .25s ease}
+@keyframes mu{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mhd{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--sf)}
+.mhd h3{font-size:15px;font-weight:700}
+.mbd{padding:18px 20px}
+.mft{padding:10px 20px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:5px;background:var(--sf)}
+.dl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.dl:last-child{border-bottom:none}
+.dll{font-weight:600;color:var(--tx3)}
+.dlv{font-weight:600;color:var(--tx);font-family:'JetBrains Mono',monospace}
+
+.ldr{display:none;position:fixed;inset:0;z-index:9997;align-items:center;justify-content:center;background:rgba(255,255,255,.85);backdrop-filter:blur(4px)}
+[data-theme="dark"] .ldr{background:rgba(15,23,42,.85)}
+.ldr.show{display:flex}
+.ldr-s{width:30px;height:30px;border:3px solid var(--bd);border-top-color:var(--p);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tbx{position:fixed;top:8px;right:8px;z-index:9999;display:flex;flex-direction:column;gap:5px}
+.ti{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:var(--r);background:var(--sf);border:1px solid var(--bd);box-shadow:var(--s3);min-width:220px;animation:tin .3s ease;font-size:11px;font-weight:500}
+@keyframes tin{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.ti.ts{border-left:3px solid var(--ok)}.ti.ts i{color:var(--ok)}
+.ti.te{border-left:3px solid var(--er)}.ti.te i{color:var(--er)}
+.ti.tw3{border-left:3px solid var(--wn)}.ti.tw3 i{color:var(--wn)}
+.ti.tif{border-left:3px solid #0EA5E9}.ti.tif i{color:#0EA5E9}
+.emp{text-align:center;padding:36px}.emp i{font-size:28px;color:var(--tx4);margin-bottom:6px;opacity:.5}.emp h4{font-size:13px;color:var(--tx3)}
+.hed{width:100%;min-height:200px;font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--r);color:var(--tx);padding:10px;resize:vertical;outline:none}
+
+.setup-warn{position:fixed;top:0;left:0;right:0;background:#FEF2F2;color:#991B1B;padding:14px 20px;text-align:center;z-index:99999;font-size:13px;font-weight:600;border-bottom:2px solid #FECACA;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.setup-warn a{color:#7C2D12;text-decoration:underline}
+
+@media(max-width:1024px){.ovg,.sbar{grid-template-columns:repeat(2,1fr)}.sbar2{width:180px}.fgrid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .hero h1{font-size:26px}.sbar{grid-template-columns:1fr 1fr}.fgrid,.pgrid{grid-template-columns:1fr}
+  .ash{flex-direction:column}.sbar2{width:100%;border-right:none;border-bottom:1px solid var(--bd);padding:6px}
+  .snav{display:flex;gap:3px;overflow-x:auto}.snav li{flex-shrink:0}.sbt{display:none}
+  .amn{padding:12px 10px}.ovg{grid-template-columns:1fr 1fr}.pp{padding:14px 12px}.tg{grid-template-columns:1fr}
+  .fr,.fr3{grid-template-columns:1fr}.sg{grid-template-columns:1fr}
+  .exam-topbar{padding:8px 12px;flex-direction:column;align-items:stretch;gap:8px;min-height:auto}
+  .exam-brand{justify-content:center}.exam-brand .e-info{max-width:100%;text-align:center}
+  .exam-timer-box{font-size:28px;padding:6px 18px;align-self:center}.exam-stats{justify-content:center;flex-wrap:wrap}
+}
+@media(max-width:480px){.ovg,.sbar{grid-template-columns:1fr}.hero h1{font-size:22px}.exam-timer-box{font-size:24px;padding:5px 14px}.lch{font-size:10px;padding:4px 9px}.lch .lv{font-size:12px}}
+.hid{display:none!important}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- Setup warning if API not configured -->
+<div class="setup-warn hid" id="setupWarn">
+  ⚠️ Please configure your Google Apps Script Web App URL in the script section. See instructions in the file.
+</div>
+
+<div class="ldr" id="ldr"><div class="ldr-s"></div></div>
+<div class="tbx" id="tbx"></div>
+
+<div class="sec on" id="s-land">
+<nav class="nav"><div class="brand"><div class="ico"><i class="fas fa-keyboard"></i></div><div class="txt">Type<em>Pro</em></div></div><div class="nav-r"><button class="thm" onclick="TT()"><i class="fas fa-moon"></i></button><button class="cta-b" onclick="G('s-stu')"><i class="fas fa-play"></i> Start</button></div></nav>
+<div class="mq" id="mqB"><div class="mq-in" id="mqT"></div></div>
+<div class="hero"><div class="hero-in"><div class="hbadge" id="hB"></div><h1 id="hT"></h1><p class="hdesc" id="hD"></p><div class="hbtns"><button class="hb hbp" onclick="G('s-stu')"><i class="fas fa-rocket"></i> Start Exam</button><button class="hb hbs" onclick="G('s-al')"><i class="fas fa-shield-halved"></i> Admin</button></div></div></div>
+<div class="sbar"><div class="si2"><div class="sv" id="v1"></div><div class="sl" id="l1"></div></div><div class="si2"><div class="sv" id="v2"></div><div class="sl" id="l2"></div></div><div class="si2"><div class="sv" id="v3"></div><div class="sl" id="l3"></div></div><div class="si2"><div class="sv" id="v4"></div><div class="sl" id="l4"></div></div></div>
+<div class="fsec"><div class="stitle"><h2>Why TypePro?</h2><p>Everything for competitive typing</p></div><div class="fgrid"><div class="fcard"><div class="fci"><i id="fi1" class="fas fa-chart-line"></i></div><h3 id="ft1"></h3><p id="fd1"></p></div><div class="fcard"><div class="fci"><i id="fi2" class="fas fa-trophy"></i></div><h3 id="ft2"></h3><p id="fd2"></p></div><div class="fcard"><div class="fci"><i id="fi3" class="fas fa-file-lines"></i></div><h3 id="ft3"></h3><p id="fd3"></p></div></div></div>
+<div class="chsec hid" id="chS"><div class="chcon" id="chC"></div></div>
+<div class="asec"><div class="stitle"><h2><i class="fas fa-bullhorn"></i> Announcements</h2></div><div class="alist" id="aL"></div></div>
+<div class="psec"><div class="pgrid"><div class="pcd ps" onclick="G('s-stu')"><div class="pci"><i class="fas fa-user-graduate"></i></div><h3>Student</h3><p>Take exams & get results</p><span class="parr">Start <i class="fas fa-arrow-right"></i></span></div><div class="pcd pa" onclick="G('s-al')"><div class="pci"><i class="fas fa-shield-halved"></i></div><h3>Admin</h3><p>Manage everything</p><span class="parr">Login <i class="fas fa-arrow-right"></i></span></div></div></div>
+<div class="ctasec"><div class="ctab"><h2 id="cT2"></h2><p id="cD2"></p><button class="ctabtn" onclick="G('s-stu')"><i class="fas fa-bolt"></i> Start Free</button></div></div>
+<div class="lf">© 2025 TypePro <span style="color:#EF4444"><i class="fas fa-heart"></i></span> Developed by <strong>Pankaj Thakur</strong></div>
+</div>
+
+<div class="sec" id="s-stu">
+<nav class="nav" id="stuNav"><div class="brand" onclick="G('s-land')"><div class="ico"><i class="fas fa-keyboard"></i></div><div class="txt">Type<em>Pro</em></div></div><div class="nav-r"><div class="npill hid" id="sp"><i class="fas fa-user"></i> <span id="sn2"></span></div><button class="thm" onclick="TT()"><i class="fas fa-moon"></i></button><button class="b bg" onclick="G('s-land')"><i class="fas fa-home"></i></button></div></nav>
+<div class="pbody" id="stuBody">
+<div class="pp" id="z1"><div class="swel"><div class="swh"><div class="swi"><i class="fas fa-user-plus"></i></div><h2>Welcome!</h2><p>Enter your name</p></div><div class="cd"><div class="cd-b"><div class="fg"><label class="fl"><i class="fas fa-user"></i> Full Name</label><input class="fi" id="iN" placeholder="Your name"></div><button class="b bp blg" style="width:100%" onclick="SG()"><i class="fas fa-arrow-right"></i> Continue</button></div></div></div></div>
+<div class="pp hid" id="z2"><div class="sh"><div><h2>Available Exams</h2></div><button class="b bs" onclick="SB()"><i class="fas fa-arrow-left"></i> Back</button></div><div class="tg" id="sTG"></div></div>
+
+<div class="hid" id="z3">
+  <div class="exam-screen" id="exScreen">
+    <div class="exam-topbar">
+      <div class="exam-brand"><div class="e-logo"><i class="fas fa-keyboard"></i></div><div class="e-info"><div class="e-title" id="exN">Exam</div><span class="e-sub" id="exT">Details</span></div></div>
+      <div class="exam-timer-box" id="exTmr"><i class="fas fa-clock"></i><span id="exTv">00:00</span></div>
+      <div class="exam-stats"><div class="lch">WPM <span class="lv" id="xW">0</span></div><div class="lch">ACC <span class="lv" id="xA">100%</span></div><div class="lch">ERR <span class="lv" id="xE" style="color:var(--er)">0</span></div></div>
+    </div>
+    <div class="exam-content" id="exContent">
+      <div class="exam-section" id="exPass"><div class="exam-section-label"><i class="fas fa-book-open"></i> Reference Passage</div><div class="exam-section-content"><div class="ptxt" id="pTxt"></div></div></div>
+      <div class="exam-section input-section"><div class="exam-section-label"><i class="fas fa-pencil-alt"></i> Your Typing</div><div class="exam-section-content"><div id="ppNt" class="hid"><div class="pnt"><i class="fas fa-file-alt"></i><div><h4>Paper-Based Test</h4><p>Type from printed paper provided</p></div></div></div><textarea id="tyIn" placeholder="Click Start Test and begin typing..." disabled></textarea></div></div>
+    </div>
+    <div class="exam-bottombar"><button class="b bok blg" id="bSt" onclick="TS()"><i class="fas fa-play"></i> Start Test</button><button class="b ber blg hid" id="bEn" onclick="TE()"><i class="fas fa-stop"></i> End Test</button><button class="b bs" onclick="EX()"><i class="fas fa-arrow-left"></i> Exit</button></div>
+  </div>
+</div>
+
+<div class="pp hid" id="z4"><div class="rw"><div class="rh"><div class="ric" id="rI"><i class="fas fa-trophy"></i></div><h2 id="rT"></h2><p id="rS"></p></div><div class="sbanner" id="sBan"></div><div class="sg" id="rSG"></div><div class="ccrd"><h3><i class="fas fa-spell-check"></i> Comparison</h3><div class="cbody" id="cB"></div><div class="lgn"><div class="lgni"><div class="lgnd do"></div>Correct</div><div class="lgni"><div class="lgnd de"></div>Wrong</div><div class="lgni"><div class="lgnd dm"></div>Missing</div><div class="lgni"><div class="lgnd dx"></div>Extra</div></div></div><div class="rbtn"><button class="b bp" onclick="SL()"><i class="fas fa-redo"></i> Another</button><button class="b bs" onclick="G('s-land')"><i class="fas fa-home"></i> Home</button></div></div></div>
+</div>
+<div class="af">© 2025 TypePro <span style="color:#EF4444"><i class="fas fa-heart"></i></span> by <strong>Pankaj Thakur</strong></div>
+</div>
+
+<div class="sec" id="s-al">
+<nav class="nav"><div class="brand" onclick="G('s-land')"><div class="ico"><i class="fas fa-keyboard"></i></div><div class="txt">Type<em>Pro</em></div></div><div class="nav-r"><button class="thm" onclick="TT()"><i class="fas fa-moon"></i></button><button class="b bg" onclick="G('s-land')"><i class="fas fa-arrow-left"></i></button></div></nav>
+<div class="pbody" style="display:flex;align-items:center;justify-content:center;padding:24px 14px"><div class="cd" style="max-width:360px;width:100%"><div class="cd-b" style="padding:32px 26px"><div style="text-align:center;margin-bottom:22px"><div style="width:46px;height:46px;border-radius:11px;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:18px"><i class="fas fa-lock"></i></div><h2 style="font-size:17px;font-weight:800">Admin Login</h2></div><div class="fg"><label class="fl">Username</label><input class="fi" id="aU" value="admin"></div><div class="fg"><label class="fl">Password</label><input type="password" class="fi" id="aP" value="admin123" onkeydown="if(event.key==='Enter')AL()"></div><button class="b bp blg" style="width:100%" onclick="AL()"><i class="fas fa-sign-in-alt"></i> Sign In</button></div></div></div>
+<div class="af">© 2025 TypePro <span style="color:#EF4444"><i class="fas fa-heart"></i></span> by <strong>Pankaj Thakur</strong></div>
+</div>
+
+<div class="sec" id="s-adm">
+<nav class="nav"><div class="brand" onclick="G('s-land')"><div class="ico"><i class="fas fa-keyboard"></i></div><div class="txt">Type<em>Pro</em></div></div><div class="nav-r"><div class="npill"><i class="fas fa-shield-halved"></i> Admin</div><button class="thm" onclick="TT()"><i class="fas fa-moon"></i></button><button class="b bg" onclick="G('s-land')"><i class="fas fa-sign-out-alt"></i></button></div></nav>
+<div class="pbody"><div class="ash"><aside class="sbar2"><div class="sbt">Menu</div><ul class="snav">
+<li><button class="sln on" onclick="AT('ov',this)"><i class="fas fa-chart-pie"></i> Overview</button></li>
+<li><button class="sln" onclick="AT('ct',this)"><i class="fas fa-plus-circle"></i> Create</button></li>
+<li><button class="sln" onclick="AT('mt',this)"><i class="fas fa-list-check"></i> Tests</button></li>
+<li><button class="sln" onclick="AT('rs',this)"><i class="fas fa-chart-bar"></i> Results</button></li>
+<li><button class="sln" onclick="AT('lp',this)"><i class="fas fa-paint-brush"></i> Landing</button></li>
+<li><button class="sln" onclick="AT('he',this)"><i class="fas fa-code"></i> HTML</button></li>
+<li><button class="sln" onclick="AT('an',this)"><i class="fas fa-bullhorn"></i> Posts</button></li>
+</ul></aside>
+<main class="amn">
+<div class="atab on" id="a-ov"><div class="sh"><div><h2>Dashboard</h2></div><button class="b bs" onclick="AR()"><i class="fas fa-sync-alt"></i></button></div><div class="ovg"><div class="ovc o1"><div class="ovi"><i class="fas fa-file-lines"></i></div><div><div class="ovv" id="xT">0</div><div class="ovl">Tests</div></div></div><div class="ovc o2"><div class="ovi"><i class="fas fa-check-circle"></i></div><div><div class="ovv" id="xAc">0</div><div class="ovl">Active</div></div></div><div class="ovc o3"><div class="ovi"><i class="fas fa-users"></i></div><div><div class="ovv" id="xSu">0</div><div class="ovl">Submissions</div></div></div><div class="ovc o4"><div class="ovi"><i class="fas fa-gauge-high"></i></div><div><div class="ovv" id="xAv">0</div><div class="ovl">Avg WPM</div></div></div></div><div class="tw2"><div class="twt"><h3><i class="fas fa-clock-rotate-left"></i> Recent</h3></div><div class="tws"><table><thead><tr><th>Student</th><th>Test</th><th>WPM</th><th>Acc</th><th>Status</th></tr></thead><tbody id="tR"></tbody></table></div></div></div>
+
+<div class="atab" id="a-ct"><div class="sh"><div><h2>Create Exam</h2></div></div><div class="cd" style="max-width:640px"><div class="cd-b">
+<div class="fg"><label class="fl">Exam Title</label><input class="fi" id="cET" placeholder="e.g., SSC CGL Typing Test 2025"></div>
+<div class="fg"><label class="fl">Test Set Name</label><input class="fi" id="cN" placeholder="e.g., Set A - Hindi"></div>
+<div class="fr3"><div class="fg"><label class="fl">Type</label><select class="fsel" id="cTp"><option value="screen">Screen</option><option value="paper">Paper</option></select></div><div class="fg"><label class="fl">Duration (min)</label><input type="number" class="fi" id="cDu" placeholder="10" min="1"></div><div class="fg"><label class="fl">Min WPM</label><input type="number" class="fi" id="cMW" placeholder="25" min="1" value="25"></div></div>
+<div class="fr"><div class="fg"><label class="fl">Min Accuracy (%)</label><input type="number" class="fi" id="cMA" placeholder="70" min="1" max="100" value="70"></div><div class="fg"></div></div>
+<div class="fg"><label class="fl">Passage *</label><textarea class="fta" id="cPs" rows="5" placeholder="Passage..." oninput="CC()"></textarea><div style="text-align:right;font-size:9px;color:var(--tx4)">W:<b id="cWc">0</b> C:<b id="cCc">0</b></div></div>
+<button class="b bok blg" style="width:100%" onclick="CT()"><i class="fas fa-plus-circle"></i> Create Exam</button></div></div></div>
+
+<div class="atab" id="a-mt"><div class="sh"><div><h2>Manage Tests</h2></div><button class="b bp bsm" onclick="AT('ct',document.querySelectorAll('.sln')[1])"><i class="fas fa-plus"></i> New</button></div><div class="tw2"><div class="tws"><table><thead><tr><th>Exam</th><th>Set</th><th>Type</th><th>Dur</th><th>Criteria</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tM"></tbody></table></div></div></div>
+
+<div class="atab" id="a-rs"><div class="sh"><div><h2>Results</h2></div><button class="b bs bsm" onclick="LR()"><i class="fas fa-sync-alt"></i></button></div><div class="tw2"><div class="tws"><table><thead><tr><th>Student</th><th>Test</th><th>WPM</th><th>Acc</th><th>Err</th><th>Status</th><th>Date</th><th>Act</th></tr></thead><tbody id="tRs"></tbody></table></div></div></div>
+
+<div class="atab" id="a-lp"><div class="sh"><div><h2><i class="fas fa-paint-brush"></i> Landing</h2></div></div><div class="cd" style="max-width:640px"><div class="cd-b">
+<h4 style="font-size:12px;font-weight:700;color:var(--p);margin-bottom:10px">Hero</h4>
+<div class="fg"><label class="fl">Badge</label><input class="fi" id="lp_heroBadge"></div><div class="fg"><label class="fl">Title</label><input class="fi" id="lp_heroTitle"></div><div class="fg"><label class="fl">Desc</label><textarea class="fta" id="lp_heroSubtitle" rows="2" style="font-family:inherit"></textarea></div>
+<hr style="border:none;border-top:1px solid var(--bd);margin:12px 0"><h4 style="font-size:12px;font-weight:700;color:var(--p);margin-bottom:10px">Stats & Features</h4>
+<div class="fr"><div class="fg"><label class="fl">S1</label><input class="fi" id="lp_stat1Value"></div><div class="fg"><label class="fl">L1</label><input class="fi" id="lp_stat1Label"></div></div>
+<div class="fr"><div class="fg"><label class="fl">S2</label><input class="fi" id="lp_stat2Value"></div><div class="fg"><label class="fl">L2</label><input class="fi" id="lp_stat2Label"></div></div>
+<div class="fr"><div class="fg"><label class="fl">S3</label><input class="fi" id="lp_stat3Value"></div><div class="fg"><label class="fl">L3</label><input class="fi" id="lp_stat3Label"></div></div>
+<div class="fr"><div class="fg"><label class="fl">S4</label><input class="fi" id="lp_stat4Value"></div><div class="fg"><label class="fl">L4</label><input class="fi" id="lp_stat4Label"></div></div>
+<div class="fr"><div class="fg"><label class="fl">F1 Title</label><input class="fi" id="lp_feature1Title"></div><div class="fg"><label class="fl">F1 Icon</label><input class="fi" id="lp_feature1Icon"></div></div><div class="fg"><label class="fl">F1 Desc</label><input class="fi" id="lp_feature1Desc"></div>
+<div class="fr"><div class="fg"><label class="fl">F2 Title</label><input class="fi" id="lp_feature2Title"></div><div class="fg"><label class="fl">F2 Icon</label><input class="fi" id="lp_feature2Icon"></div></div><div class="fg"><label class="fl">F2 Desc</label><input class="fi" id="lp_feature2Desc"></div>
+<div class="fr"><div class="fg"><label class="fl">F3 Title</label><input class="fi" id="lp_feature3Title"></div><div class="fg"><label class="fl">F3 Icon</label><input class="fi" id="lp_feature3Icon"></div></div><div class="fg"><label class="fl">F3 Desc</label><input class="fi" id="lp_feature3Desc"></div>
+<hr style="border:none;border-top:1px solid var(--bd);margin:12px 0">
+<div class="fr"><div class="fg"><label class="fl">Marquee</label><select class="fsel" id="lp_showMarquee"><option value="true">Yes</option><option value="false">No</option></select></div><div class="fg"><label class="fl">CTA Title</label><input class="fi" id="lp_ctaTitle"></div></div>
+<div class="fg"><label class="fl">Marquee Text</label><input class="fi" id="lp_marqueeText"></div><div class="fg"><label class="fl">CTA Desc</label><input class="fi" id="lp_ctaDesc"></div>
+<button class="b bp blg" style="width:100%" onclick="SL2()"><i class="fas fa-save"></i> Save</button></div></div></div>
+
+<div class="atab" id="a-he"><div class="sh"><div><h2><i class="fas fa-code"></i> Custom HTML</h2></div></div><div class="cd" style="max-width:680px"><div class="cd-b"><div class="fg"><label class="fl">HTML</label><textarea class="hed" id="hEd"></textarea></div><button class="b bp" onclick="SH()"><i class="fas fa-save"></i> Save</button></div></div></div>
+
+<div class="atab" id="a-an"><div class="sh"><div><h2><i class="fas fa-bullhorn"></i> Posts</h2></div></div><div class="cd" style="max-width:600px;margin-bottom:14px"><div class="cd-h"><h3>Add</h3></div><div class="cd-b"><div class="fg"><label class="fl">Title</label><input class="fi" id="anT"></div><div class="fg"><label class="fl">Content</label><textarea class="fta" id="anC" rows="2" style="font-family:inherit"></textarea></div><button class="b bok" onclick="AA()"><i class="fas fa-plus"></i> Publish</button></div></div><div class="tw2"><div class="tws"><table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Act</th></tr></thead><tbody id="tA"></tbody></table></div></div></div>
+</main></div></div>
+<div class="af">© 2025 TypePro <span style="color:#EF4444"><i class="fas fa-heart"></i></span> by <strong>Pankaj Thakur</strong></div>
+</div>
+
+<div class="mbg" id="mD"><div class="mbox"><div class="mhd"><h3><i class="fas fa-chart-bar"></i> Result</h3><button class="b bg bic" onclick="CM('mD')"><i class="fas fa-times"></i></button></div><div class="mbd" id="mDB"></div><div class="mft"><button class="b bs" onclick="CM('mD')">Close</button><button class="b bp" onclick="GP()"><i class="fas fa-file-pdf"></i> PDF</button></div></div></div>
+<div class="mbg" id="mE"><div class="mbox"><div class="mhd"><h3><i class="fas fa-edit"></i> Edit</h3><button class="b bg bic" onclick="CM('mE')"><i class="fas fa-times"></i></button></div><div class="mbd" id="mEB"></div><div class="mft"><button class="b bs" onclick="CM('mE')">Cancel</button><button class="b bp" onclick="SE()"><i class="fas fa-save"></i> Save</button></div></div></div>
+
+<script>
+// =====================================================================
+// IMPORTANT: REPLACE THIS WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
+// =====================================================================
+var API_URL = 'https://script.google.com/macros/s/AKfycbyqom5VQ4g9pivMyASTX-6EoYKyLfvkDBb7TB67ewej_kMHtkd4_BavrWjGgRbqqUBF/exec';
+// =====================================================================
+
+// API HELPER - calls Google Apps Script Web App
+function api(action, data) {
+  return new Promise(function(resolve, reject) {
+    if (!API_URL || API_URL === 'PASTE_YOUR_WEB_APP_URL_HERE') {
+      document.getElementById('setupWarn').classList.remove('hid');
+      reject(new Error('API_URL not configured'));
+      return;
+    }
+
+    // Build URL with parameters (GET request to avoid CORS preflight)
+    var url = API_URL + '?action=' + encodeURIComponent(action);
+    if (data) {
+      url += '&data=' + encodeURIComponent(JSON.stringify(data));
+    }
+
+    fetch(url, {
+      method: 'GET',
+      redirect: 'follow'
+    })
+      .then(function(r) { return r.text(); })
+      .then(function(text) {
+        try {
+          var json = JSON.parse(text);
+          if (json.error) reject(new Error(json.error));
+          else resolve(json);
+        } catch(e) {
+          reject(new Error('Invalid response: ' + text.substring(0, 100)));
+        }
+      })
+      .catch(function(err) { reject(err); });
+  });
+}
+
+var sN='',cT=null,tmr=null,stT=null,dS=0,rS=0,run=false,aT2=[],aR2=[],lC={},eId='',vR=null;
+
+function TT(){var t=document.body.getAttribute('data-theme')==='dark'?'light':'dark';document.body.setAttribute('data-theme',t);localStorage.setItem('tp_theme',t);document.querySelectorAll('.thm i').forEach(function(i){i.className=t==='dark'?'fas fa-sun':'fas fa-moon'})}
+(function(){var t=localStorage.getItem('tp_theme');if(t){document.body.setAttribute('data-theme',t);setTimeout(function(){document.querySelectorAll('.thm i').forEach(function(i){i.className=t==='dark'?'fas fa-sun':'fas fa-moon'})},50)}})();
+
+function G(id){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('on')});document.getElementById(id).classList.add('on');if(id==='s-stu')ZS(1);if(id==='s-adm')AR();if(id==='s-land')LL();window.scrollTo(0,0)}
+function ZS(n){['z1','z2','z3','z4'].forEach(function(s){document.getElementById(s).classList.add('hid')});document.getElementById('z'+n).classList.remove('hid');if(n===3){document.body.style.overflow='hidden';document.getElementById('stuNav').style.display='none';document.getElementById('stuBody').style.marginTop='0'}else{document.body.style.overflow='';document.getElementById('stuNav').style.display='';document.getElementById('stuBody').style.marginTop=''}}
+function EX(){if(run&&!confirm('Exit and discard?'))return;run=false;clearInterval(tmr);document.body.style.overflow='';document.getElementById('stuNav').style.display='';document.getElementById('stuBody').style.marginTop='';SL()}
+function T(m,t){t=t||'info';var ic={success:'fa-check-circle',error:'fa-exclamation-circle',warning:'fa-exclamation-triangle',info:'fa-info-circle'},cl={success:'ts',error:'te',warning:'tw3',info:'tif'};var el=document.createElement('div');el.className='ti '+cl[t];el.innerHTML='<i class="fas '+ic[t]+'"></i><span>'+m+'</span>';document.getElementById('tbx').appendChild(el);setTimeout(function(){el.style.opacity='0';el.style.transform='translateX(100%)';el.style.transition='all .3s';setTimeout(function(){el.remove()},300)},3500)}
+function LD(s){document.getElementById('ldr').classList.toggle('show',s)}
+function CM(id){document.getElementById(id).classList.remove('show')}
+function E(t){if(t===null||t===undefined)return'';var d=document.createElement('div');d.textContent=String(t);return d.innerHTML}
+function FM(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+function LL(){
+  api('getLandingContent').then(function(c){lC=c||{};document.getElementById('hB').textContent=c.heroBadge||'';document.getElementById('hT').textContent=c.heroTitle||'Master Typing';document.getElementById('hD').textContent=c.heroSubtitle||'';for(var i=1;i<=4;i++){document.getElementById('v'+i).textContent=c['stat'+i+'Value']||'';document.getElementById('l'+i).textContent=c['stat'+i+'Label']||''}for(var i=1;i<=3;i++){document.getElementById('ft'+i).textContent=c['feature'+i+'Title']||'';document.getElementById('fd'+i).textContent=c['feature'+i+'Desc']||'';if(c['feature'+i+'Icon'])document.getElementById('fi'+i).className='fas '+c['feature'+i+'Icon']}document.getElementById('cT2').textContent=c.ctaTitle||'';document.getElementById('cD2').textContent=c.ctaDesc||'';if(c.showMarquee==='false')document.getElementById('mqB').style.display='none';else{document.getElementById('mqB').style.display='';document.getElementById('mqT').textContent=c.marqueeText||''}if(c.customHTML&&c.customHTML.trim()){document.getElementById('chS').classList.remove('hid');document.getElementById('chC').innerHTML=c.customHTML}else document.getElementById('chS').classList.add('hid')}).catch(function(e){console.error(e)});
+  api('getAnnouncements').then(function(a){var l=document.getElementById('aL');var ac=(a||[]).filter(function(x){return x.status==='Active'});if(!ac.length){l.innerHTML='<div class="emp"><p>No announcements</p></div>';return}l.innerHTML=ac.map(function(x){return'<div class="acd"><h4>'+E(x.title)+'</h4><p>'+E(x.content)+'</p><div class="adt"><i class="fas fa-calendar"></i> '+E(x.date)+'</div></div>'}).join('')}).catch(function(e){console.error(e)});
+}
+
+function LLE(){var k=['heroBadge','heroTitle','heroSubtitle','stat1Value','stat1Label','stat2Value','stat2Label','stat3Value','stat3Label','stat4Value','stat4Label','feature1Title','feature1Desc','feature1Icon','feature2Title','feature2Desc','feature2Icon','feature3Title','feature3Desc','feature3Icon','marqueeText','showMarquee','ctaTitle','ctaDesc'];api('getLandingContent').then(function(c){lC=c||{};k.forEach(function(x){var el=document.getElementById('lp_'+x);if(el){if(el.tagName==='SELECT')el.value=c[x]||'true';else el.value=c[x]||''}})})}
+function SL2(){var k=['heroBadge','heroTitle','heroSubtitle','stat1Value','stat1Label','stat2Value','stat2Label','stat3Value','stat3Label','stat4Value','stat4Label','feature1Title','feature1Desc','feature1Icon','feature2Title','feature2Desc','feature2Icon','feature3Title','feature3Desc','feature3Icon','marqueeText','showMarquee','ctaTitle','ctaDesc'];var o={};k.forEach(function(x){var el=document.getElementById('lp_'+x);if(el)o[x]=el.value});o.customHTML=lC.customHTML||'';LD(true);api('saveLandingContent',o).then(function(){LD(false);T('Saved!','success')}).catch(function(e){LD(false);T('Error: '+e.message,'error')})}
+function SH(){var h=document.getElementById('hEd').value;lC.customHTML=h;var o={};for(var k in lC)o[k]=lC[k];o.customHTML=h;LD(true);api('saveLandingContent',o).then(function(){LD(false);T('Saved!','success')}).catch(function(e){LD(false);T('Error','error')})}
+function LHE(){api('getLandingContent').then(function(c){lC=c||{};document.getElementById('hEd').value=c.customHTML||''})}
+
+function LA(){api('getAnnouncements').then(function(a){var tb=document.getElementById('tA');if(!a||!a.length){tb.innerHTML='<tr><td colspan="4" class="emp">None</td></tr>';return}tb.innerHTML='';a.forEach(function(x){var tr=document.createElement('tr');tr.innerHTML='<td><b>'+E(x.title)+'</b></td><td style="font-size:10px">'+E(x.date)+'</td><td><span class="pill '+(x.status==='Active'?'pill-g':'pill-r')+'">'+x.status+'</span></td><td><div class="abt"><button class="b bsm '+(x.status==='Active'?'bw':'bok')+'" data-a="t"><i class="fas '+(x.status==='Active'?'fa-eye-slash':'fa-eye')+'"></i></button><button class="b bsm ber" data-a="d"><i class="fas fa-trash"></i></button></div></td>';tr.querySelector('[data-a="t"]').onclick=function(){TA2(x.id)};tr.querySelector('[data-a="d"]').onclick=function(){DA(x.id)};tb.appendChild(tr)})})}
+function AA(){var t=document.getElementById('anT').value.trim(),c=document.getElementById('anC').value.trim();if(!t||!c)return T('Fill all','warning');LD(true);api('addAnnouncement',{title:t,content:c}).then(function(){LD(false);T('Published!','success');document.getElementById('anT').value='';document.getElementById('anC').value='';LA()}).catch(function(e){LD(false);T('Error','error')})}
+function TA2(id){LD(true);api('toggleAnnouncementStatus',{id:id}).then(function(){LD(false);LA()})}
+function DA(id){if(!confirm('Delete?'))return;LD(true);api('deleteAnnouncement',{id:id}).then(function(){LD(false);LA()})}
+
+function SG(){var n=document.getElementById('iN').value.trim();if(!n)return T('Enter name','warning');sN=n;document.getElementById('sn2').textContent=n;document.getElementById('sp').classList.remove('hid');LD(true);api('getActiveTests').then(function(t){LD(false);RTG(t);ZS(2)}).catch(function(e){LD(false);T('Error: '+e.message,'error')})}
+function SB(){ZS(1)}
+function RTG(t){var g=document.getElementById('sTG');if(!t||!t.length){g.innerHTML='<div class="emp" style="grid-column:1/-1"><i class="fas fa-inbox"></i><h4>No Exams</h4></div>';return}g.innerHTML='';t.forEach(function(x){var d=document.createElement('div');d.className='tc';d.onclick=function(){PT(x)};d.innerHTML='<div class="exTitle"><i class="fas fa-graduation-cap"></i> '+E(x.examTitle)+'</div><span class="tb '+(x.testType==='screen'?'tbs':'tbp')+'">'+(x.testType==='screen'?'Screen':'Paper')+'</span><h4>'+E(x.testName)+'</h4><div class="tm"><span><i class="fas fa-clock"></i> '+E(x.duration)+'m</span><span><i class="fas fa-font"></i> '+(x.passage?x.passage.split(/\s+/).length:0)+'w</span></div><div class="criteria"><i class="fas fa-check-circle"></i> Min '+E(x.minWPM)+' WPM, '+E(x.minAccuracy)+'%</div>';g.appendChild(d)})}
+
+function PT(t){cT=t;dS=parseInt(t.duration)*60;rS=dS;document.getElementById('exN').textContent=t.examTitle||'Exam';document.getElementById('exT').textContent=t.testName+' • '+(t.testType==='screen'?'Screen':'Paper')+' • '+t.duration+' min';document.getElementById('tyIn').value='';document.getElementById('tyIn').disabled=true;document.getElementById('bSt').classList.remove('hid');document.getElementById('bEn').classList.add('hid');document.getElementById('exTv').textContent=FM(rS);document.getElementById('exTmr').className='exam-timer-box';document.getElementById('xW').textContent='0';document.getElementById('xA').textContent='100%';document.getElementById('xE').textContent='0';var content=document.getElementById('exContent');if(t.testType==='screen'){content.className='exam-content scr';document.getElementById('exPass').classList.remove('hid');document.getElementById('ppNt').classList.add('hid');document.getElementById('pTxt').innerHTML=t.passage.split('').map(function(c,i){return'<span class="c" id="c'+i+'">'+(c===' '?' ':E(c))+'</span>'}).join('')}else{content.className='exam-content ppr';document.getElementById('exPass').classList.add('hid');document.getElementById('ppNt').classList.remove('hid')}ZS(3)}
+
+function TS(){if(!cT)return;run=true;stT=Date.now();document.getElementById('tyIn').disabled=false;document.getElementById('tyIn').focus();document.getElementById('bSt').classList.add('hid');document.getElementById('bEn').classList.remove('hid');T('Started!','success');tmr=setInterval(function(){var el=Math.floor((Date.now()-stT)/1000);rS=dS-el;if(rS<=0){rS=0;TE();return}document.getElementById('exTv').textContent=FM(rS);var d=document.getElementById('exTmr');if(rS<=10)d.className='exam-timer-box tc';else if(rS<=30)d.className='exam-timer-box tw'},1000)}
+
+function TE(){if(!run)return;run=false;clearInterval(tmr);document.getElementById('tyIn').disabled=true;document.body.style.overflow='';document.getElementById('stuNav').style.display='';document.getElementById('stuBody').style.marginTop='';var el=Math.floor((Date.now()-stT)/1000),typed=document.getElementById('tyIn').value,orig=cT.passage,res=CA(orig,typed,el);var qualified=(res.wpm>=parseInt(cT.minWPM)&&res.acc>=parseFloat(cT.minAccuracy));LD(true);api('submitResult',{testId:cT.testId,testName:cT.testName,studentName:sN,wpm:res.wpm,accuracy:res.acc,correctChars:res.cor,totalChars:res.tot,errorCount:res.err,typedText:typed,errorDetails:JSON.stringify(res.errs),testType:cT.testType,minWPM:cT.minWPM,minAccuracy:cT.minAccuracy,examTitle:cT.examTitle}).then(function(){LD(false);T('Saved!','success');SR(res,orig,typed,qualified)}).catch(function(e){LD(false);T('Save Error','error');SR(res,orig,typed,qualified)})}
+
+function CA(o,t,s){var oc=o.split(''),tc=t.split(''),mx=Math.max(oc.length,tc.length),cor=0,err=0,errs=[];for(var i=0;i<mx;i++){if(i<oc.length&&i<tc.length){if(oc[i]===tc[i])cor++;else{err++;errs.push({pos:i,exp:oc[i],got:tc[i],type:'incorrect'})}}else if(i>=tc.length){err++;errs.push({pos:i,exp:oc[i],got:'',type:'missing'})}else{err++;errs.push({pos:i,exp:'',got:tc[i],type:'extra'})}}var acc=oc.length>0?Math.round(cor/oc.length*1000)/10:0;var mn=s/60,w=t.trim().split(/\s+/).filter(function(x){return x.length>0}).length;return{wpm:mn>0?Math.round(w/mn):0,acc:Math.min(100,Math.max(0,acc)),cor:cor,tot:oc.length,err:err,errs:errs}}
+
+function SR(r,orig,typed,qualified){ZS(4);var ic=document.getElementById('rI');if(qualified&&r.acc>=95){ic.className='ric ric-e';ic.innerHTML='<i class="fas fa-trophy"></i>';document.getElementById('rT').textContent='Excellent!'}else if(qualified){ic.className='ric ric-g';ic.innerHTML='<i class="fas fa-star"></i>';document.getElementById('rT').textContent='Qualified!'}else if(r.acc>=70){ic.className='ric ric-a';ic.innerHTML='<i class="fas fa-thumbs-up"></i>';document.getElementById('rT').textContent='Keep Practicing!'}else{ic.className='ric ric-p';ic.innerHTML='<i class="fas fa-redo"></i>';document.getElementById('rT').textContent='Not Qualified'}document.getElementById('rS').textContent=(cT.examTitle||'Exam')+' • '+cT.testName+' • '+sN;var sb=document.getElementById('sBan');sb.className='sbanner '+(qualified?'sb-q':'sb-nq');sb.innerHTML='<i class="fas '+(qualified?'fa-check-circle':'fa-times-circle')+'"></i> '+(qualified?'QUALIFIED':'NOT QUALIFIED')+' <span style="font-size:11px;opacity:.8;display:block">Required: '+cT.minWPM+' WPM & '+cT.minAccuracy+'%</span>';document.getElementById('rSG').innerHTML='<div class="sc scw"><div class="sci"><i class="fas fa-gauge-high"></i></div><div class="scv">'+r.wpm+'</div><div class="scl">WPM</div></div><div class="sc sca"><div class="sci"><i class="fas fa-bullseye"></i></div><div class="scv">'+r.acc+'%</div><div class="scl">Accuracy</div></div><div class="sc sce"><div class="sci"><i class="fas fa-times-circle"></i></div><div class="scv">'+r.err+'</div><div class="scl">Errors</div></div>';var oc=orig.split(''),tc=typed.split(''),mx=Math.max(oc.length,tc.length),h='';for(var i=0;i<mx;i++){if(i<oc.length&&i<tc.length){if(oc[i]===tc[i])h+='<span class="co">'+E(oc[i])+'</span>';else h+='<span class="ce">'+E(tc[i])+'</span>'}else if(i>=tc.length)h+='<span class="cm">'+E(oc[i])+'</span>';else h+='<span class="cx">'+E(tc[i])+'</span>'}document.getElementById('cB').innerHTML=h}
+
+function SL(){run=false;clearInterval(tmr);document.body.style.overflow='';document.getElementById('stuNav').style.display='';document.getElementById('stuBody').style.marginTop='';LD(true);api('getActiveTests').then(function(t){LD(false);RTG(t);ZS(2)})}
+
+function UL(){if(!run||!cT)return;var typed=document.getElementById('tyIn').value,orig=cT.passage,el=(Date.now()-stT)/1000;var w=typed.trim().split(/\s+/).filter(function(x){return x.length>0}).length;document.getElementById('xW').textContent=el>0?Math.round(w/(el/60)):0;var mn=Math.min(orig.length,typed.length),co=0,er=0;for(var i=0;i<mn;i++){if(orig[i]===typed[i])co++;else er++}document.getElementById('xA').textContent=(mn>0?Math.round(co/mn*100):100)+'%';document.getElementById('xE').textContent=er;if(cT.testType==='screen'){for(var i=0;i<cT.passage.length;i++){var e=document.getElementById('c'+i);if(!e)continue;e.className='c';if(i<typed.length)e.className=cT.passage[i]===typed[i]?'c ok':'c er';else if(i===typed.length)e.className='c cu'}}}
+document.getElementById('tyIn').addEventListener('input',function(){if(run)UL()});
+
+function AL(){var u=document.getElementById('aU').value.trim(),p=document.getElementById('aP').value.trim();if(!u||!p)return T('Enter credentials','warning');LD(true);api('adminLogin',{username:u,password:p}).then(function(r){LD(false);if(r.success){T('Welcome!','success');G('s-adm')}else T('Invalid','error')}).catch(function(e){LD(false);T('Error: '+e.message,'error')})}
+
+function AT(n,btn){document.querySelectorAll('.atab').forEach(function(t){t.classList.remove('on')});document.getElementById('a-'+n).classList.add('on');document.querySelectorAll('.sln').forEach(function(l){l.classList.remove('on')});if(btn)btn.classList.add('on');if(n==='mt')LT();if(n==='rs')LR();if(n==='ov')AR();if(n==='lp')LLE();if(n==='an')LA();if(n==='he')LHE()}
+
+function AR(){api('getAllTests').then(function(t){aT2=t||[];api('getAllResults').then(function(r){aR2=r||[];document.getElementById('xT').textContent=aT2.length;document.getElementById('xAc').textContent=aT2.filter(function(x){return x.status==='Active'}).length;document.getElementById('xSu').textContent=aR2.length;document.getElementById('xAv').textContent=aR2.length>0?Math.round(aR2.reduce(function(s,x){return s+(parseInt(x.wpm)||0)},0)/aR2.length):0;var tb=document.getElementById('tR'),rec=aR2.slice(-6).reverse();if(!rec.length){tb.innerHTML='<tr><td colspan="5" class="emp">None</td></tr>';return}tb.innerHTML=rec.map(function(r){return'<tr><td><b>'+E(r.studentName)+'</b></td><td>'+E(r.testName)+'</td><td><b style="color:var(--p)">'+E(r.wpm)+'</b></td><td><b style="color:var(--ok)">'+E(r.accuracy)+'%</b></td><td><span class="pill '+(r.qualified==='Yes'?'pill-g':'pill-r')+'">'+(r.qualified==='Yes'?'Qual.':'Not')+'</span></td></tr>'}).join('')})})}
+
+function CC(){var t=document.getElementById('cPs').value;document.getElementById('cWc').textContent=t.trim()?t.trim().split(/\s+/).length:0;document.getElementById('cCc').textContent=t.length}
+function CT(){var et=document.getElementById('cET').value.trim()||'Typing Examination',nm=document.getElementById('cN').value.trim(),tp=document.getElementById('cTp').value,dr=document.getElementById('cDu').value,ps=document.getElementById('cPs').value.trim(),mw=document.getElementById('cMW').value||'25',ma=document.getElementById('cMA').value||'70';if(!nm||!dr||!ps)return T('Fill required','warning');LD(true);api('createTest',{testName:nm,testType:tp,duration:dr,passage:ps,status:'Active',minWPM:mw,minAccuracy:ma,examTitle:et}).then(function(){LD(false);T('Created!','success');document.getElementById('cET').value='';document.getElementById('cN').value='';document.getElementById('cDu').value='';document.getElementById('cPs').value='';CC()}).catch(function(e){LD(false);T('Error','error')})}
+
+function LT(){LD(true);api('getAllTests').then(function(t){LD(false);aT2=t||[];var tb=document.getElementById('tM');if(!t.length){tb.innerHTML='<tr><td colspan="7" class="emp">None</td></tr>';return}tb.innerHTML='';t.forEach(function(x){var tr=document.createElement('tr');tr.innerHTML='<td style="font-size:10px;color:var(--p);font-weight:600">'+E(x.examTitle)+'</td><td><b>'+E(x.testName)+'</b></td><td><span class="tb '+(x.testType==='screen'?'tbs':'tbp')+'">'+(x.testType==='screen'?'S':'P')+'</span></td><td>'+E(x.duration)+'m</td><td style="font-size:10px">'+E(x.minWPM)+'WPM/'+E(x.minAccuracy)+'%</td><td><span class="pill '+(x.status==='Active'?'pill-g':'pill-r')+'">'+E(x.status)+'</span></td><td><div class="abt"><button class="b bsm bp" data-a="e"><i class="fas fa-edit"></i></button><button class="b bsm '+(x.status==='Active'?'bw':'bok')+'" data-a="t"><i class="fas '+(x.status==='Active'?'fa-pause':'fa-play')+'"></i></button><button class="b bsm ber" data-a="d"><i class="fas fa-trash"></i></button></div></td>';tr.querySelector('[data-a="e"]').onclick=function(){OE(x)};tr.querySelector('[data-a="t"]').onclick=function(){TG(x.testId)};tr.querySelector('[data-a="d"]').onclick=function(){DT(x.testId)};tb.appendChild(tr)})})}
+
+function TG(id){LD(true);api('toggleTestStatus',{testId:id}).then(function(){LD(false);T('Updated','success');LT()})}
+function DT(id){if(!confirm('Delete?'))return;LD(true);api('deleteTest',{testId:id}).then(function(){LD(false);T('Deleted','success');LT()})}
+function OE(t){eId=t.testId;document.getElementById('mEB').innerHTML='<div class="fg"><label class="fl">Exam Title</label><input class="fi" id="eET" value="'+E(t.examTitle)+'"></div><div class="fg"><label class="fl">Set Name</label><input class="fi" id="eN" value="'+E(t.testName)+'"></div><div class="fr3"><div class="fg"><label class="fl">Type</label><select class="fsel" id="eTp"><option value="screen" '+(t.testType==='screen'?'selected':'')+'>Screen</option><option value="paper" '+(t.testType==='paper'?'selected':'')+'>Paper</option></select></div><div class="fg"><label class="fl">Duration</label><input type="number" class="fi" id="eDu" value="'+E(t.duration)+'" min="1"></div><div class="fg"><label class="fl">Min WPM</label><input type="number" class="fi" id="eMW" value="'+E(t.minWPM)+'"></div></div><div class="fg"><label class="fl">Min Accuracy %</label><input type="number" class="fi" id="eMA" value="'+E(t.minAccuracy)+'"></div><div class="fg"><label class="fl">Passage</label><textarea class="fta" id="ePs" rows="5">'+E(t.passage)+'</textarea></div>';document.getElementById('mE').classList.add('show')}
+function SE(){var et=document.getElementById('eET').value.trim()||'Typing Examination',nm=document.getElementById('eN').value.trim(),tp=document.getElementById('eTp').value,dr=document.getElementById('eDu').value,ps=document.getElementById('ePs').value.trim(),mw=document.getElementById('eMW').value||'25',ma=document.getElementById('eMA').value||'70';if(!nm||!dr||!ps)return T('Fill all','warning');LD(true);api('updateTest',{testId:eId,testName:nm,testType:tp,duration:dr,passage:ps,minWPM:mw,minAccuracy:ma,examTitle:et}).then(function(){LD(false);CM('mE');T('Updated!','success');LT()})}
+
+function LR(){LD(true);api('getAllResults').then(function(r){LD(false);aR2=r||[];var tb=document.getElementById('tRs');if(!r.length){tb.innerHTML='<tr><td colspan="8" class="emp">None</td></tr>';return}tb.innerHTML='';r.slice().reverse().forEach(function(x){var tr=document.createElement('tr');tr.innerHTML='<td><b>'+E(x.studentName)+'</b></td><td>'+E(x.testName)+'</td><td><b style="color:var(--p)">'+E(x.wpm)+'</b></td><td><b style="color:var(--ok)">'+E(x.accuracy)+'%</b></td><td style="color:var(--er)">'+E(x.errorCount)+'</td><td><span class="pill '+(x.qualified==='Yes'?'pill-g':'pill-r')+'">'+(x.qualified==='Yes'?'Pass':'Fail')+'</span></td><td style="font-size:9px">'+E(x.submitDate)+'</td><td><div class="abt"><button class="b bsm bs" data-a="v"><i class="fas fa-eye"></i></button><button class="b bsm bp" data-a="p"><i class="fas fa-file-pdf"></i></button><button class="b bsm ber" data-a="d"><i class="fas fa-trash"></i></button></div></td>';tr.querySelector('[data-a="v"]').onclick=function(){VD(x,false)};tr.querySelector('[data-a="p"]').onclick=function(){VD(x,true)};tr.querySelector('[data-a="d"]').onclick=function(){DR(x.resultId)};tb.appendChild(tr)})}).catch(function(e){LD(false);T('Error','error')})}
+
+function VD(r,pdf){if(!r){T('No data','error');return}vR=r;document.getElementById('mDB').innerHTML='<div style="padding:12px;border-radius:var(--r2);text-align:center;margin-bottom:12px;font-weight:800;font-size:15px;color:#fff;background:'+(r.qualified==='Yes'?'linear-gradient(135deg,#10B981,#059669)':'linear-gradient(135deg,#EF4444,#DC2626)')+'"><i class="fas '+(r.qualified==='Yes'?'fa-check-circle':'fa-times-circle')+'"></i> '+(r.qualified==='Yes'?'QUALIFIED':'NOT QUALIFIED')+'</div><div class="dl"><span class="dll">Student</span><span class="dlv">'+E(r.studentName)+'</span></div><div class="dl"><span class="dll">Exam</span><span class="dlv" style="font-size:10px">'+E(r.examTitle||'')+'</span></div><div class="dl"><span class="dll">Test</span><span class="dlv">'+E(r.testName)+'</span></div><div class="dl"><span class="dll">WPM</span><span class="dlv" style="color:var(--p);font-size:18px;font-weight:800">'+E(r.wpm)+'</span></div><div class="dl"><span class="dll">Accuracy</span><span class="dlv" style="color:var(--ok);font-size:18px;font-weight:800">'+E(r.accuracy)+'%</span></div><div class="dl"><span class="dll">Errors</span><span class="dlv" style="color:var(--er)">'+E(r.errorCount)+'</span></div><div class="dl"><span class="dll">Correct/Total</span><span class="dlv">'+E(r.correctChars)+' / '+E(r.totalChars)+'</span></div><div class="dl"><span class="dll">Date</span><span class="dlv" style="font-size:10px">'+E(r.submitDate)+'</span></div>';if(pdf)GP();else document.getElementById('mD').classList.add('show')}
+
+function DR(id){if(!confirm('Delete?'))return;LD(true);api('deleteResult',{resultId:id}).then(function(){LD(false);T('Deleted','success');LR()})}
+
+function GP(){if(!vR)return T('No result','warning');try{var r=vR;var jsPDF=window.jspdf.jsPDF;var d=new jsPDF('p','mm','a4');var pw=210,lm=20,cw=pw-40,y=0;var q=r.qualified==='Yes';d.setFillColor(79,70,229);d.rect(0,0,pw,38,'F');d.setTextColor(255,255,255);d.setFontSize(22);d.setFont('helvetica','bold');d.text('TypePro',lm,17);d.setFontSize(10);d.setFont('helvetica','normal');d.text(String(r.examTitle||'Typing Examination'),lm,26);d.setFontSize(8);d.text('Report ID: '+r.resultId,lm,33);y=52;if(q){d.setFillColor(16,185,129)}else{d.setFillColor(239,68,68)}d.roundedRect(lm,y,cw,20,3,3,'F');d.setTextColor(255,255,255);d.setFontSize(18);d.setFont('helvetica','bold');d.text(q?'QUALIFIED':'NOT QUALIFIED',pw/2,y+13,{align:'center'});y+=30;d.setDrawColor(226,232,240);d.setFillColor(248,250,252);d.roundedRect(lm,y,cw,24,3,3,'FD');d.setTextColor(100,116,139);d.setFontSize(9);d.setFont('helvetica','normal');d.text('STUDENT NAME',pw/2,y+8,{align:'center'});d.setTextColor(15,23,42);d.setFontSize(18);d.setFont('helvetica','bold');d.text(String(r.studentName||'').toUpperCase(),pw/2,y+19,{align:'center'});y+=34;var bw=(cw-12)/3;var st=[{bg:[238,242,255],tc:[99,102,241],v:String(r.wpm),l:'WPM'},{bg:[236,253,245],tc:[5,150,105],v:r.accuracy+'%',l:'ACCURACY'},{bg:[254,242,242],tc:[220,38,38],v:String(r.errorCount),l:'ERRORS'}];st.forEach(function(s,i){var bx=lm+i*(bw+6);d.setFillColor(s.bg[0],s.bg[1],s.bg[2]);d.roundedRect(bx,y,bw,36,3,3,'F');d.setTextColor(s.tc[0],s.tc[1],s.tc[2]);d.setFontSize(30);d.setFont('helvetica','bold');d.text(s.v,bx+bw/2,y+20,{align:'center'});d.setFontSize(8);d.setFont('helvetica','normal');d.setTextColor(100,116,139);d.text(s.l,bx+bw/2,y+30,{align:'center'})});y+=46;d.setTextColor(15,23,42);d.setFontSize(10);d.setFont('helvetica','bold');d.text('Summary',lm,y);y+=6;d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(71,85,105);var sum='This certifies that '+r.studentName+' appeared for "'+r.testName+'" under '+(r.examTitle||'Typing Examination')+'. Speed: '+r.wpm+' WPM, Accuracy: '+r.accuracy+'%, Errors: '+r.errorCount+'. Status: '+(q?'QUALIFIED':'NOT QUALIFIED')+'.';d.splitTextToSize(sum,cw).forEach(function(l){if(y>270)return;d.text(l,lm,y);y+=4.5});y+=10;if(y<250){d.setDrawColor(15,23,42);d.setLineWidth(0.3);d.line(lm,y+10,lm+55,y+10);d.line(pw-lm-55,y+10,pw-lm,y+10);d.setFontSize(7);d.setTextColor(100,116,139);d.setFont('helvetica','normal');d.text('Authorized Signature',lm,y+15);d.text('Date: '+String(r.submitDate||''),pw-lm-55,y+15)}d.setDrawColor(226,232,240);d.line(lm,287,pw-lm,287);d.setFontSize(7);d.setTextColor(148,163,184);d.text('TypePro | Developed by Pankaj Thakur | Computer-generated certificate',pw/2,292,{align:'center'});d.save('TypePro_'+(r.studentName||'X').replace(/\s+/g,'_')+'_'+(q?'QUALIFIED':'FAIL')+'.pdf');T('PDF Downloaded!','success')}catch(err){T('PDF Error','error');console.error(err)}}
+
+// Initialize on load
+if (API_URL && API_URL !== 'PASTE_YOUR_WEB_APP_URL_HERE') {
+  api('init').then(function(){
+    api('cleanAllSheets').then(function(){
+      LL();
+    });
+  }).catch(function(e){
+    console.error('Init error:', e);
+    T('Connection error. Check API URL.', 'error');
+  });
+} else {
+  document.getElementById('setupWarn').classList.remove('hid');
+}
+</script>
+</body>
+</html>
